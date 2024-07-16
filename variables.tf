@@ -3,6 +3,12 @@ variable "name" {
   description = "Name to use when creating resources."
 }
 
+variable "cloudwatch_log_group" {
+  type        = string
+  description = "Cloudwatch log group to use when creating log streams"
+  default     = null
+}
+
 variable "kms_key_id" {
   type        = string
   default     = null

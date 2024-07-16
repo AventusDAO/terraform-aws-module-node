@@ -94,3 +94,10 @@ module "s3_bucket" {
     enabled = true
   }
 }
+
+resource "aws_cloudwatch_log_stream" "this" {
+  count = var.cloudwatch_log_group != null ? 1 : 0
+
+  name           = var.name
+  log_group_name = var.cloudwatch_log_group
+}
