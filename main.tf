@@ -39,6 +39,10 @@ resource "aws_instance" "this" {
     kms_key_id  = var.kms_key_id
   }
 
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = var.tags
 }
 
