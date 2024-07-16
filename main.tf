@@ -13,7 +13,7 @@ module "role_ec2" {
 
   policy_documents = var.s3_settings.create_bucket ? [
     data.aws_iam_policy_document.additional_node_access.json,
-  ] : []
+  ] : null
 
   managed_policy_arns = [
     "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy",
