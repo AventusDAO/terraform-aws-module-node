@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "s3_kms" {
 
 data "aws_iam_policy_document" "additional_node_access" {
   source_policy_documents = concat(
-    local.setup_s3_policy ? [data.aws_iam_policy_document.s3_access.json] : [],
-    local.setup_s3_kms_policy ? [data.aws_iam_policy_document.s3_kms.json] : []
+    local.setup_s3_policy ? [data.aws_iam_policy_document.s3_access[0].json] : [],
+    local.setup_s3_kms_policy ? [data.aws_iam_policy_document.s3_kms[0].json] : []
   )
 }
