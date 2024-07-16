@@ -45,10 +45,5 @@
 
 ## Outputs
 
-| Name | Description |
-|------|-------------|
-| <a name="output_instance_iam_role"></a> [instance\_iam\_role](#output\_instance\_iam\_role) | IAM ROLE ARN of the instance. |
-| <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | The id of the instance that hosts the node. |
-| <a name="output_instance_ip_addr"></a> [instance\_ip\_addr](#output\_instance\_ip\_addr) | The private IP the instance gets assigned. |
-| <a name="output_public_ip"></a> [public\_ip](#output\_public\_ip) | The public IP the instance gets assigned. |
+No outputs.
 <!-- END_TF_DOCS -->
