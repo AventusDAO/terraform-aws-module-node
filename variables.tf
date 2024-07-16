@@ -27,13 +27,14 @@ variable "ec2_settings" {
         volume_size = optional(number)
         volume_type = optional(string)
         encrypted   = optional(bool)
-        },
-        {
-          volume_size = 30
-          volume_type = "gp3"
-          encrypted   = true
         }
-    ))
+      ),
+      {
+        volume_size = 30
+        volume_type = "GP3"
+        encrypted   = true
+      }
+    )
   })
 
   default = {
