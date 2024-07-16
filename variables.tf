@@ -31,7 +31,7 @@ variable "ec2_settings" {
       ),
       {
         volume_size = 30
-        volume_type = "GP3"
+        volume_type = "gp3"
         encrypted   = true
       }
     )
