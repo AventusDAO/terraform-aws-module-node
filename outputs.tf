@@ -1,19 +1,14 @@
 output "instance_ip_addr" {
-  value       = aws_instance.this.private_ip
+  value       = try(aws_instance.this.private_ip, null)
   description = "The private IP the instance gets assigned."
 }
 
 output "public_ip" {
-  value       = aws_instance.this.public_ip
+  value       = try(aws_instance.this.public_ip, null)
   description = "The public IP the instance gets assigned."
 }
 
 output "instance_id" {
-  value       = aws_instance.this.id
+  value       = try(aws_instance.this.id, null)
   description = "The id of the instance that hosts the node."
-}
-
-output "instance_iam_role" {
-  value       = aws_iam_role.this.arn
-  description = "IAM ROLE ARN of the instance."
 }

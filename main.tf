@@ -1,107 +1,64 @@
-terraform {
-  experiments = [module_variable_optional_attrs]
-}
+module "role_ec2" {
+  source  = "cloudposse/iam-role/aws"
+  version = "0.19.0"
 
-resource "aws_iam_role" "this" {
-  name               = var.name
-  assume_role_policy = <<EOF
-{
-  "Version": "2012-10-17",
-      "Statement": [
-        {
-          "Action": "sts:AssumeRole",
-          "Principal": {
-            "Service": "ec2.amazonaws.com"
-          },
-          "Effect": "Allow",
-          "Sid": ""
-        }
-      ]
-}
-EOF
-}
+  name                     = local.ec2_instance_profile_name
+  instance_profile_enabled = true
+  policy_description       = "Access for ec2 chain node"
+  role_description         = "EC2 IAM role used by chain node"
 
-resource "aws_iam_policy" "this" {
-  count = var.bucket_name_access != null ? 1 : 0
+  principals = {
+    Service = ["ec2.amazonaws.com"]
+  }
 
-  name   = var.name
-  policy = <<EOF
-{
-  "Version": "2012-10-17",
-  "Statement" : [
-    {
-      "Effect" : "Allow",
-      "Action" : ["s3:*"],
-      "Resource" : [
-        "arn:aws:s3:::${var.bucket_name_access}",
-        "arn:aws:s3:::${var.bucket_name_access}/*"
-      ]
-    }
+  policy_document_count = var.s3_settings.create_bucket ? 1 : 0
+  policy_documents = [
+    data.aws_iam_policy_document.additional_node_access.json,
   ]
-}
-EOF
-}
 
-resource "aws_iam_role_policy_attachment" "this" {
-  count = var.bucket_name_access != null ? 1 : 0
-
-  role       = aws_iam_role.this.name
-  policy_arn = aws_iam_policy.this[count.index].arn
-}
-
-resource "aws_iam_role_policy_attachment" "cloudwatch" {
-  role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
-}
-
-resource "aws_iam_role_policy_attachment" "ssm_core" {
-  role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-resource "aws_iam_role_policy_attachment" "ssm_ec2" {
-  role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedEC2InstanceDefaultPolicy"
-}
-
-resource "aws_iam_instance_profile" "this" {
-  name = var.name
-  role = aws_iam_role.this.name
+  managed_policy_arns = [
+    "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy",
+    "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+    "arn:aws:iam::aws:policy/AmazonSSMManagedEC2InstanceDefaultPolicy"
+  ]
 }
 
 resource "aws_instance" "this" {
-  ami                    = var.ami_image_id
-  instance_type          = var.instance_type
-  key_name               = var.technical_account_ssh
-  iam_instance_profile   = aws_iam_instance_profile.this.name
-  monitoring             = true
-  subnet_id              = var.subnet_id
-  ebs_optimized          = var.ebs_optimized
-  vpc_security_group_ids = [var.security_group_id]
+  ami                    = local.ami
+  instance_type          = var.ec2_settings.instance_type
+  key_name               = var.ec2_settings.key_name
+  monitoring             = var.ec2_settings.monitoring
+  subnet_id              = var.ec2_settings.subnet_id
+  ebs_optimized          = var.ec2_settings.ebs_optimized
+  vpc_security_group_ids = var.ec2_settings.vpc_security_group_ids
+  iam_instance_profile   = module.role_ec2.instance_profile
 
   root_block_device {
-    volume_size = var.root_volume_size
-    volume_type = var.root_volume_type
-    encrypted   = "true"
+    volume_size = var.ec2_settings.root_block_device.volume_size
+    volume_type = var.ec2_settings.root_block_device.volume_type
+    encrypted   = var.ec2_settings.root_block_device.encrypted
+    kms_key_id  = var.kms_key_id
   }
 
-  tags = {
-    Name    = var.name
-    Project = "AnV"
+  lifecycle {
+    ignore_changes = [ami]
   }
+
+  tags = var.tags
 }
 
 resource "aws_ebs_volume" "this" {
   availability_zone = data.aws_subnet.this.availability_zone
-  size              = var.data_volume_size
-  type              = var.data_volume_type
-  encrypted         = "true"
-  snapshot_id       = var.data_snapshot_id
-  tags = {
-    Name         = var.name
-    Project      = "AnV"
-    VolumeBackup = "true"
-  }
+  size              = var.ec2_data_volume_settings.size
+  type              = var.ec2_data_volume_settings.type
+  encrypted         = var.ec2_data_volume_settings.encrypted
+  snapshot_id       = var.ec2_data_volume_settings.snapshot_id
+  kms_key_id        = var.kms_key_id
+
+  tags = merge(var.tags,
+    {
+      VolumeBackup = "true"
+  })
 }
 
 resource "aws_volume_attachment" "this" {
@@ -110,16 +67,38 @@ resource "aws_volume_attachment" "this" {
   instance_id = aws_instance.this.id
 }
 
-resource "aws_route53_record" "this" {
-  count = var.aws_route53_zone == null ? 0 : 1
 
-  zone_id = var.aws_route53_zone
-  name    = var.name
-  type    = "A"
-  ttl     = "60"
-  records = [aws_instance.this.private_ip]
+module "s3_bucket" {
+  source  = "terraform-aws-modules/s3-bucket/aws"
+  version = "4.1.2"
+
+  create_bucket            = var.s3_settings.create_bucket
+  bucket                   = local.s3_bucket_name
+  block_public_acls        = true
+  block_public_policy      = true
+  ignore_public_acls       = true
+  restrict_public_buckets  = true
+  acl                      = "private"
+  control_object_ownership = true
+  object_ownership         = "ObjectWriter"
+
+  server_side_encryption_configuration = {
+    rule = {
+      bucket_key_enabled = true
+      apply_server_side_encryption_by_default = {
+        sse_algorithm     = "aws:kms"
+        kms_master_key_id = var.kms_key_id
+      }
+    }
+  }
+  versioning = {
+    enabled = true
+  }
 }
 
-data "aws_subnet" "this" {
-  id = var.subnet_id
+resource "aws_cloudwatch_log_stream" "this" {
+  count = var.cloudwatch_log_group != null ? 1 : 0
+
+  name           = var.name
+  log_group_name = var.cloudwatch_log_group
 }

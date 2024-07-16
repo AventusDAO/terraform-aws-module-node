@@ -1,79 +1,108 @@
 variable "name" {
   type        = string
-  description = "The name of the node."
+  description = "Name to use when creating resources."
 }
 
-variable "subnet_id" {
+variable "cloudwatch_log_group" {
   type        = string
-  description = "VPC Subnet ID to launch in."
-}
-
-variable "bucket_name_access" {
-  type        = string
-  description = "(Optional) Bucket name the node needs access to."
+  description = "Cloudwatch log group to use when creating log streams"
   default     = null
 }
 
-variable "aws_route53_zone" {
+variable "kms_key_id" {
   type        = string
-  description = "A route53 zone to create a dns entry for the node"
   default     = null
+  description = "KMS key ID to use for encryption EBS volume/S3. Defaults to null, meaning the default key is used."
 }
 
-variable "technical_account_ssh" {
+variable "environment" {
   type        = string
-  description = "(Optional) SSH Key name."
-  default     = "eg-test"
+  description = "Environment to use when creating resources"
+}
+variable "ec2_settings" {
+  type = object({
+    ami                    = optional(string, null)
+    instance_type          = optional(string, "c5a.xlarge")
+    key_name               = optional(string, null)
+    monitoring             = optional(bool, true)
+    subnet_id              = string
+    ebs_optimized          = optional(bool, false)
+    vpc_security_group_ids = list(string)
+    root_block_device = optional(
+      object({
+        volume_size = optional(number)
+        volume_type = optional(string)
+        encrypted   = optional(bool)
+        }
+      ),
+      {
+        volume_size = 30
+        volume_type = "gp3"
+        encrypted   = true
+      }
+    )
+  })
+
+  description = <<-_EOT
+  {
+    ami : "Amazon Machine Image (AMI) ID to use for the EC2 instance. Defaults to null, meaning the AMI must be specified."
+    instance_type = Instance type for the EC2 instance. Defaults to 't3a.medium'.
+    key_name = Key pair name to use for the EC2 instance. Defaults to null, meaning no key pair is used.
+    monitoring = Indicates whether detailed monitoring is enabled for the EC2 instance. Defaults to true.
+    subnet_id = Subnet ID in which to launch the EC2 instance.
+    ebs_optimized = Indicates whether the instance is optimized for Amazon EBS I/O. Defaults to false.
+    vpc_security_group_ids = List of VPC security group IDs to associate with the EC2 instance.
+    root_block_device = {
+      volume_size = Size of the root EBS volume in GiB. Defaults to 30.
+      volume_type = Type of the root EBS volume. Defaults to 'gp3'.
+      encrypted   = Indicates whether the root EBS volume is encrypted. Defaults to true.
+    }
+  }
+  _EOT
 }
 
-variable "data_snapshot_id" {
-  type        = string
-  description = "(Optional) Data volume snapshot-id to use during creation."
-  default     = ""
+variable "ec2_data_volume_settings" {
+  type = object({
+    size        = optional(number, 50)
+    type        = optional(string, "gp3")
+    encrypted   = optional(bool, true)
+    snapshot_id = optional(string, null)
+  })
+
+  default = {
+    size        = 50
+    type        = "gp3"
+    encrypted   = true
+    snapshot_id = null
+  }
+
+  description = <<-_EOT
+  {
+      size = Size of the root EBS volume in GiB. Defaults to 30G.
+      type = Type of the root EBS volume. Defaults to 'gp3'.
+      encrypted   = Indicates whether the root EBS volume is encrypted. Defaults to true.
+      snapshot_id = (Optional) A snapshot to base the EBS volume off of.
+  }
+  _EOT
 }
 
-variable "data_volume_size" {
-  type        = number
-  description = "(Optional) Size of data volume in GB."
-  default     = 40
-}
+variable "s3_settings" {
+  type = object({
+    create_bucket = optional(bool, false)
+  })
 
-variable "data_volume_type" {
-  type        = string
-  description = "(Optional) root volume type (standard, gp2, gp3, io1, io2, sc1, st1)"
-  default     = "gp2"
-}
+  default = {
+    create_bucket = false
+  }
 
-variable "root_volume_size" {
-  type        = string
-  description = "(Optional) Size of root volume in GB."
-  default     = "30"
+  description = <<-_EOT
+  {
+      create_bucket = Create new S3 bucket for node. Default to false.
+  }
+  _EOT
 }
-
-variable "root_volume_type" {
-  type        = string
-  description = "(Optional) root volume type (standard, gp2, gp3, io1, io2, sc1, st1)"
-  default     = "gp2"
-}
-
-variable "instance_type" {
-  type        = string
-  description = "(Optional) EC2 Instance type."
-  default     = "t3a.medium"
-}
-
-variable "security_group_id" {
-  type        = string
-  description = "ID of security group attached to the instance."
-}
-
-variable "ebs_optimized" {
-  type        = bool
-  default     = false
-  description = "(Optional) whether to ebs optimize or not."
-}
-
-variable "ami_image_id" {
-  type        = string
-  description = "AWS AMI image ID"
+variable "tags" {
+  description = "(Optional) A mapping of tags to assign to the bucket."
+  type        = map(string)
+  default     = {}
 }
