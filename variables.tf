@@ -37,22 +37,6 @@ variable "ec2_settings" {
     )
   })
 
-  default = {
-    ami                    = null
-    instance_type          = "t3a.medium"
-    key_name               = null
-    monitoring             = true
-    subnet_id              = null
-    ebs_optimized          = false
-    vpc_security_group_ids = null
-
-    root_block_device = {
-      volume_size = 30
-      volume_type = "gp3"
-      encrypted   = true
-    }
-  }
-
   description = <<-_EOT
   {
     ami : "Amazon Machine Image (AMI) ID to use for the EC2 instance. Defaults to null, meaning the AMI must be specified."
