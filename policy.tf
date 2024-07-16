@@ -16,7 +16,7 @@ data "aws_iam_policy_document" "s3_access" {
       "s3:ListBucket",
     ]
     resources = [
-      local.s3_bucket_arn,
+      module.s3_bucket.s3_bucket_arn,
     ]
   }
 
@@ -26,7 +26,7 @@ data "aws_iam_policy_document" "s3_access" {
       "s3:*ObjectAcl",
     ]
     resources = [
-      "${local.s3_bucket_arn}/*",
+      "${module.s3_bucket.s3_bucket_arn}/*",
     ]
   }
 }

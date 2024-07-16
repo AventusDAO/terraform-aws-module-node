@@ -91,22 +91,16 @@ variable "ec2_data_volume_settings" {
 
 variable "s3_settings" {
   type = object({
-    create_bucket           = optional(bool, false)
-    use_existing_bucket     = optional(bool, false)
-    existing_s3_bucket_name = optional(string, null)
+    create_bucket = optional(bool, false)
   })
 
   default = {
-    create_bucket           = false
-    use_existing_bucket     = false
-    existing_s3_bucket_name = null
+    create_bucket = false
   }
 
   description = <<-_EOT
   {
       create_bucket = Create new S3 bucket for node. Default to false.
-      use_existing_bucket = Use existing S3 bucket for node. Default to false.
-      existing_s3_bucket_name = S3 bucket name to use when `use_existing_bucket = true`. Default to null
   }
   _EOT
 }
