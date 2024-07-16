@@ -16,18 +16,18 @@ variable "environment" {
 variable "ec2_settings" {
   type = object({
     ami                    = optional(string, null)
-    instance_type          = optional(string, "t3a.medium")
+    instance_type          = optional(string, "c5a.xlarge")
     key_name               = optional(string, null)
     monitoring             = optional(bool, true)
     subnet_id              = string
     ebs_optimized          = optional(bool, false)
     vpc_security_group_ids = list(string)
 
-    root_block_device = optional(object({
+    root_block_device = object({
       volume_size = optional(number, 30)
       volume_type = optional(string, "gp3")
       encrypted   = optional(bool, true)
-    }))
+    })
   })
 
   default = {
