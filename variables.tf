@@ -23,11 +23,11 @@ variable "ec2_settings" {
     ebs_optimized          = optional(bool, false)
     vpc_security_group_ids = list(string)
 
-    root_block_device = object({
+    root_block_device = optional(object({
       volume_size = optional(number, 30)
       volume_type = optional(string, "gp3")
       encrypted   = optional(bool, true)
-    })
+    }))
   })
 
   default = {
