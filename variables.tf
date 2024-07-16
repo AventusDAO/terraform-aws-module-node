@@ -22,12 +22,7 @@ variable "ec2_settings" {
     subnet_id              = string
     ebs_optimized          = optional(bool, false)
     vpc_security_group_ids = list(string)
-
-    root_block_device = object({
-      volume_size = optional(number, 30)
-      volume_type = optional(string, "gp3")
-      encrypted   = optional(bool, true)
-    })
+    root_block_device      = optional(map(any), {})
   })
 
   default = {
