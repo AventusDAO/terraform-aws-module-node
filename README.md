@@ -16,7 +16,7 @@
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_iam_dlm"></a> [iam\_dlm](#module\_iam\_dlm) | terraform-aws-modules/iam/aws | 5.44.0 |
+| <a name="module_iam_dlm"></a> [iam\_dlm](#module\_iam\_dlm) | cloudposse/iam-role/aws | 0.19.0 |
 | <a name="module_role_ec2"></a> [role\_ec2](#module\_role\_ec2) | cloudposse/iam-role/aws | 0.19.0 |
 | <a name="module_s3_bucket"></a> [s3\_bucket](#module\_s3\_bucket) | terraform-aws-modules/s3-bucket/aws | 4.1.2 |
 
