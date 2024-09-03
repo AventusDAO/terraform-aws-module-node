@@ -8,9 +8,10 @@ module "iam_dlm" {
   trusted_role_services = [
     "dlm.amazonaws.com"
   ]
-  create_custom_role_trust_policy = true
-  custom_role_trust_policy        = data.aws_iam_policy_document.dlm_backup_policy.json
-  tags                            = var.tags
+  inline_policy_statements = [
+    data.aws_iam_policy_document.dlm_backup_policy.json
+  ]
+  tags = var.tags
 }
 
 data "aws_iam_policy_document" "dlm_backup_policy" {
