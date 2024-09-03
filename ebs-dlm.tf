@@ -9,13 +9,11 @@ module "iam_dlm" {
     "dlm.amazonaws.com"
   ]
   create_custom_role_trust_policy = true
-  custom_role_trust_policy        = data.aws_iam_policy_document.dlm_backup_policy[0].json
+  custom_role_trust_policy        = data.aws_iam_policy_document.dlm_backup_policy.json
   tags                            = var.tags
 }
 
 data "aws_iam_policy_document" "dlm_backup_policy" {
-  count = var.ec2_data_volume_dlm.enable ? 1 : 0
-
   statement {
     effect = "Allow"
     actions = [
