@@ -86,6 +86,33 @@ variable "ec2_data_volume_settings" {
   _EOT
 }
 
+variable "ec2_data_volume_dlm" {
+  type = object({
+    enable        = optional(bool, false)
+    interval      = optional(number, 24)
+    interval_unit = optional(string, "HOURS")
+    times         = optional(list(string), ["00:00"])
+    retain_rule   = optional(number, 14)
+  })
+
+  default = {
+    enable        = false
+    interval      = 24
+    interval_unit = "HOURS"
+    times         = ["00:00"]
+    retain_rule   = 14
+  }
+
+  description = <<-_EOT
+  {
+      size = Size of the root EBS volume in GiB. Defaults to 30G.
+      type = Type of the root EBS volume. Defaults to 'gp3'.
+      encrypted   = Indicates whether the root EBS volume is encrypted. Defaults to true.
+      snapshot_id = (Optional) A snapshot to base the EBS volume off of.
+  }
+  _EOT
+}
+
 variable "s3_settings" {
   type = object({
     create_bucket = optional(bool, false)
