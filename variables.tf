@@ -86,6 +86,34 @@ variable "ec2_data_volume_settings" {
   _EOT
 }
 
+variable "ec2_data_volume_dlm" {
+  type = object({
+    enable        = optional(bool, false)
+    interval      = optional(number, 24)
+    interval_unit = optional(string, "HOURS")
+    times         = optional(list(string), ["00:00"])
+    retain_rule   = optional(number, 14)
+  })
+
+  default = {
+    enable        = false
+    interval      = 24
+    interval_unit = "HOURS"
+    times         = ["00:00"]
+    retain_rule   = 14
+  }
+
+  description = <<-_EOT
+  {
+      enable        = Create resources for DLM data volume backup
+      interval      = (Optional) How often this lifecycle policy should be evaluated. 1, 2,3,4,6,8,12 or 24 are valid values. Conflicts with cron_expression. If set, interval_unit and times must also be set.
+      interval_unit = (Optional) The unit for how often the lifecycle policy should be evaluated. HOURS is currently the only allowed value and also the default value. Conflicts with cron_expression. Must be set if interval is set.
+      times         = (Optional) A list of times in 24 hour clock format that sets when the lifecycle policy should be evaluated. Max of 1. Conflicts with cron_expression. Must be set if interval is set.
+      retain_rule   = (Required) See the retain_rule block. Max of 1 per schedule.
+  }
+  _EOT
+}
+
 variable "s3_settings" {
   type = object({
     create_bucket = optional(bool, false)
