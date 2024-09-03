@@ -105,10 +105,11 @@ variable "ec2_data_volume_dlm" {
 
   description = <<-_EOT
   {
-      size = Size of the root EBS volume in GiB. Defaults to 30G.
-      type = Type of the root EBS volume. Defaults to 'gp3'.
-      encrypted   = Indicates whether the root EBS volume is encrypted. Defaults to true.
-      snapshot_id = (Optional) A snapshot to base the EBS volume off of.
+      enable        = Create resources for DLM data volume backup
+      interval      = (Optional) How often this lifecycle policy should be evaluated. 1, 2,3,4,6,8,12 or 24 are valid values. Conflicts with cron_expression. If set, interval_unit and times must also be set.
+      interval_unit = (Optional) The unit for how often the lifecycle policy should be evaluated. HOURS is currently the only allowed value and also the default value. Conflicts with cron_expression. Must be set if interval is set.
+      times         = (Optional) A list of times in 24 hour clock format that sets when the lifecycle policy should be evaluated. Max of 1. Conflicts with cron_expression. Must be set if interval is set.
+      retain_rule   = (Required) See the retain_rule block. Max of 1 per schedule.
   }
   _EOT
 }
