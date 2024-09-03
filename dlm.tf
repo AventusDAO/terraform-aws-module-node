@@ -9,7 +9,7 @@ module "iam_dlm" {
   policy_description = "DLM snpashots on node data volume access"
   role_description   = "IAM role with permissions to perform DLM snpashots on node data volume for ${var.name}"
   principals = {
-    SERVICE = ["dlm.amazonaws.com"]
+    Service = ["dlm.amazonaws.com"]
   }
   policy_documents = [
     data.aws_iam_policy_document.dlm_backup_policy.json
