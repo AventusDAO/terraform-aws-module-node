@@ -1,5 +1,5 @@
 module "iam_dlm" {
-  source  = "terraform-aws-modules/iam/aws"
+  source  = "terraform-aws-modules/iam/aws//modules/iam-assumable-role"
   version = "5.44.0"
 
   role_name              = local.ec2_dlm_name
