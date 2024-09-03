@@ -43,13 +43,13 @@ data "aws_iam_policy_document" "dlm_backup_policy" {
 resource "aws_dlm_lifecycle_policy" "this" {
   count = var.ec2_data_volume_dlm.enable ? 1 : 0
 
-  description        = "DLM policy for backups"
+  description        = format("%s %s", "EBS backups DLM policy for node", var.name)
   execution_role_arn = module.iam_dlm.iam_role_arn
   state              = "ENABLED"
   policy_details {
     resource_types = ["VOLUME"]
     schedule {
-      name = "daily snapshots"
+      name = format("%s %s", "daily snapshots for node", var.name)
       create_rule {
         interval      = var.ec2_data_volume_dlm.interval
         interval_unit = var.ec2_data_volume_dlm.interval_unit
