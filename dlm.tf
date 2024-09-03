@@ -32,7 +32,6 @@ data "aws_iam_policy_document" "dlm_backup_policy" {
       aws_ebs_volume.this.arn
     ]
   }
-
   statement {
     effect = "Allow"
     actions = [
@@ -67,6 +66,19 @@ resource "aws_dlm_lifecycle_policy" "this" {
       }
       copy_tags = true
     }
-    target_tags = var.tags
+
+    target_tags = merge(
+      var.tags,
+      {
+        VolumeBackup = "true"
+      }
+    )
   }
+
+  tags = merge(
+    var.tags,
+    {
+      Name = format("%s %s", "EBS backups DLM policy for node", var.name)
+    }
+  )
 }
