@@ -55,10 +55,10 @@ resource "aws_ebs_volume" "this" {
   snapshot_id       = var.ec2_data_volume_settings.snapshot_id
   kms_key_id        = var.kms_key_id
 
-  tags = merge(var.tags,
-    {
-      VolumeBackup = "true"
-  })
+  tags = merge(
+    var.tags,
+    var.volume_tags,
+  )
 }
 
 resource "aws_volume_attachment" "this" {

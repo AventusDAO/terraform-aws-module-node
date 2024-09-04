@@ -41,13 +41,7 @@ resource "aws_dlm_lifecycle_policy" "this" {
       }
       copy_tags = true
     }
-
-    target_tags = merge(
-      var.tags,
-      {
-        VolumeBackup = "true"
-      }
-    )
+    target_tags = var.volume_tags
   }
 
   tags = merge(
