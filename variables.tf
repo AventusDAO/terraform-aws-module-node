@@ -130,7 +130,13 @@ variable "s3_settings" {
   _EOT
 }
 variable "tags" {
-  description = "(Optional) A mapping of tags to assign to the bucket."
+  description = "(Optional) A mapping of tags to assign to all resources."
+  type        = map(string)
+  default     = {}
+}
+
+variable "volume_tags" {
+  description = "(Optional) A mapping of tags to assign to EBS volumes."
   type        = map(string)
   default     = {}
 }
