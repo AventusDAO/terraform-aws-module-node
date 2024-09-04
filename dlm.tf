@@ -11,36 +11,11 @@ module "iam_dlm" {
   principals = {
     Service = ["dlm.amazonaws.com"]
   }
-  policy_documents = [
-    data.aws_iam_policy_document.dlm_backup_policy.json
+  managed_policy_arns = [
+    "arn:aws:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole",
   ]
-  tags = var.tags
-}
-
-data "aws_iam_policy_document" "dlm_backup_policy" {
-  statement {
-    effect = "Allow"
-    actions = [
-      "ec2:CreateSnapshot",
-      "ec2:CreateSnapshots",
-      "ec2:DeleteSnapshot",
-      "ec2:DescribeInstances",
-      "ec2:DescribeVolumes",
-      "ec2:DescribeSnapshots",
-    ]
-    resources = [
-      aws_ebs_volume.this.arn
-    ]
-  }
-  statement {
-    effect = "Allow"
-    actions = [
-      "ec2:CreateTags"
-    ]
-    resources = [
-      "arn:aws:ec2:*::snapshot/*"
-    ]
-  }
+  policy_document_count = 0
+  tags                  = var.tags
 }
 
 resource "aws_dlm_lifecycle_policy" "this" {
@@ -78,7 +53,7 @@ resource "aws_dlm_lifecycle_policy" "this" {
   tags = merge(
     var.tags,
     {
-      Name = format("%s %s", "EBS backups DLM policy for node", var.name)
+      Name = format("%s %s", "EBS backups for node", var.name)
     }
   )
 }
