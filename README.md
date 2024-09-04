@@ -47,7 +47,8 @@
 | <a name="input_kms_key_id"></a> [kms\_key\_id](#input\_kms\_key\_id) | KMS key ID to use for encryption EBS volume/S3. Defaults to null, meaning the default key is used. | `string` | `null` | no |
 | <a name="input_name"></a> [name](#input\_name) | Name to use when creating resources. | `string` | n/a | yes |
 | <a name="input_s3_settings"></a> [s3\_settings](#input\_s3\_settings) | {<br>    create\_bucket = Create new S3 bucket for node. Default to false.<br>} | <pre>object({<br>    create_bucket = optional(bool, false)<br>  })</pre> | <pre>{<br>  "create_bucket": false<br>}</pre> | no |
-| <a name="input_tags"></a> [tags](#input\_tags) | (Optional) A mapping of tags to assign to the bucket. | `map(string)` | `{}` | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | (Optional) A mapping of tags to assign to all resources. | `map(string)` | `{}` | no |
+| <a name="input_volume_tags"></a> [volume\_tags](#input\_volume\_tags) | (Optional) A mapping of tags to assign to EBS volumes. | `map(string)` | `{}` | no |
 
 ## Outputs
 
