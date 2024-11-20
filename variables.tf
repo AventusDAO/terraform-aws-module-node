@@ -117,15 +117,18 @@ variable "ec2_data_volume_dlm" {
 variable "s3_settings" {
   type = object({
     create_bucket = optional(bool, false)
+    bucket_name   = optional(string, null)
   })
 
   default = {
     create_bucket = false
+    bucket_name   = null
   }
 
   description = <<-_EOT
   {
       create_bucket = Create new S3 bucket for node. Default to false.
+      bucket_name   = Custom name for S3 bucket. If null, will use auto-generated name based on name-node-environment format.
   }
   _EOT
 }
