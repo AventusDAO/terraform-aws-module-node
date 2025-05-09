@@ -53,7 +53,7 @@ resource "aws_ebs_volume" "this" {
   type              = var.ec2_data_volume_settings.type
   encrypted         = var.ec2_data_volume_settings.encrypted
   snapshot_id       = var.ec2_data_volume_settings.snapshot_id
-  kms_key_id        = var.kms_key_id
+  kms_key_id        = var.ec2_data_volume_settings.encrypted ? var.kms_key_id : null
 
   tags = merge(
     var.tags,
