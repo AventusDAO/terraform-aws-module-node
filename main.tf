@@ -1,6 +1,6 @@
 module "role_ec2" {
   source  = "cloudposse/iam-role/aws"
-  version = "0.19.0"
+  version = "0.22.0"
 
   name                     = local.ec2_instance_profile_name
   instance_profile_enabled = true
@@ -70,7 +70,7 @@ resource "aws_volume_attachment" "this" {
 
 module "s3_bucket" {
   source  = "terraform-aws-modules/s3-bucket/aws"
-  version = "4.1.2"
+  version = "5.9.1"
 
   create_bucket            = var.s3_settings.create_bucket
   bucket                   = local.s3_bucket_name
