@@ -67,6 +67,7 @@ variable "ec2_data_volume_settings" {
     type        = optional(string, "gp3")
     encrypted   = optional(bool, true)
     snapshot_id = optional(string, null)
+    create      = optional(bool, true)
   })
 
   default = {
@@ -74,6 +75,7 @@ variable "ec2_data_volume_settings" {
     type        = "gp3"
     encrypted   = true
     snapshot_id = null
+    create      = true
   }
 
   description = <<-_EOT
@@ -82,7 +84,27 @@ variable "ec2_data_volume_settings" {
       type = Type of the root EBS volume. Defaults to 'gp3'.
       encrypted   = Indicates whether the root EBS volume is encrypted. Defaults to true.
       snapshot_id = (Optional) A snapshot to base the EBS volume off of.
+      create      = (Optional) Set to false to detach and DELETE this volume, once the node runs from ec2_data_volume_replacement. Defaults to true.
   }
+  _EOT
+}
+
+variable "ec2_data_volume_replacement" {
+  type = object({
+    enable      = optional(bool, false)
+    size        = optional(number, 50)
+    device_name = optional(string, "/dev/sdg")
+  })
+
+  default = {}
+
+  description = <<-_EOT
+  {
+      enable      = Create a second, empty data volume and attach it to the instance. Used to move a node to a smaller volume, see main.tf. Defaults to false.
+      size        = Size of the replacement EBS volume in GiB. Defaults to 50.
+      device_name = Device name of the attachment. Defaults to '/dev/sdg'.
+  }
+  It takes its type, encryption and tags from ec2_data_volume_settings and volume_tags.
   _EOT
 }
 
