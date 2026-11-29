@@ -48,6 +48,8 @@ resource "aws_instance" "this" {
 }
 
 resource "aws_ebs_volume" "this" {
+  count = var.ec2_data_volume_settings.create ? 1 : 0
+
   availability_zone = data.aws_subnet.this.availability_zone
   size              = var.ec2_data_volume_settings.size
   type              = var.ec2_data_volume_settings.type
@@ -62,8 +64,53 @@ resource "aws_ebs_volume" "this" {
 }
 
 resource "aws_volume_attachment" "this" {
+  count = var.ec2_data_volume_settings.create ? 1 : 0
+
   device_name = "/dev/sdf"
-  volume_id   = aws_ebs_volume.this.id
+  volume_id   = aws_ebs_volume.this[0].id
+  instance_id = aws_instance.this.id
+}
+
+# The two resources above had no count before ec2_data_volume_settings.create was added.
+moved {
+  from = aws_ebs_volume.this
+  to   = aws_ebs_volume.this[0]
+}
+
+moved {
+  from = aws_volume_attachment.this
+  to   = aws_volume_attachment.this[0]
+}
+
+# Replacement data volume. An EBS volume cannot be shrunk, and changing size downwards or
+# snapshot_id on the volume above destroys it. To move a node to a smaller volume:
+#   1. set ec2_data_volume_replacement.enable = true: an empty volume is created and attached
+#      next to the original one;
+#   2. on the host, create a file system on it, copy the data and mount it in place of the
+#      original (mount by UUID: the kernel device name does not follow device_name);
+#   3. set ec2_data_volume_settings.create = false: the original volume is detached and deleted.
+# It takes the type, encryption and tags of the original, so a DLM policy that targets
+# volume_tags backs it up too.
+resource "aws_ebs_volume" "replacement" {
+  count = var.ec2_data_volume_replacement.enable ? 1 : 0
+
+  availability_zone = data.aws_subnet.this.availability_zone
+  size              = var.ec2_data_volume_replacement.size
+  type              = var.ec2_data_volume_settings.type
+  encrypted         = var.ec2_data_volume_settings.encrypted
+  kms_key_id        = var.ec2_data_volume_settings.encrypted ? var.kms_key_id : null
+
+  tags = merge(
+    var.tags,
+    var.volume_tags,
+  )
+}
+
+resource "aws_volume_attachment" "replacement" {
+  count = var.ec2_data_volume_replacement.enable ? 1 : 0
+
+  device_name = var.ec2_data_volume_replacement.device_name
+  volume_id   = aws_ebs_volume.replacement[0].id
   instance_id = aws_instance.this.id
 }
 
